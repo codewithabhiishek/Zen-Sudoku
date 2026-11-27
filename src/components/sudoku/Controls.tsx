@@ -66,26 +66,26 @@ export function GameHeader({ onRestart }: { onRestart: () => void }) {
 
   return (
     <div className="mx-auto flex w-full max-w-[min(92vw,560px)] items-center justify-between py-1.5 sm:py-3 mb-1.5 sm:mb-4 game-header-compress">
-      <div className="flex flex-1 items-center justify-between rounded-lg border bg-surface px-3 py-1.5 sm:px-4 sm:py-2">
+      <div className="flex flex-1 items-center justify-between gap-1.5 rounded-lg border bg-surface px-2.5 py-1.5 sm:px-4 sm:py-2 min-w-0">
         {/* Difficulty */}
-        <div className="flex items-center gap-1 text-xs font-semibold capitalize text-muted-foreground sm:text-sm">
-          <Home className="size-3.5 text-primary" />
-          <span>
+        <div className="flex items-center gap-1 text-[11px] font-semibold capitalize text-muted-foreground sm:text-sm whitespace-nowrap truncate">
+          <Home className="size-3.5 shrink-0 text-primary" />
+          <span className="truncate">
             {puzzle?.difficulty
               ? puzzle.difficulty.charAt(0).toUpperCase() + puzzle.difficulty.slice(1)
               : "—"}
-            {puzzle?.levelNumber ? ` · Level ${puzzle.levelNumber}` : ""}
+            {puzzle?.levelNumber ? ` · Lvl ${puzzle.levelNumber}` : ""}
           </span>
         </div>
 
         {/* Mistakes */}
         <div
-          className="flex items-center gap-1 text-xs font-semibold text-muted-foreground sm:text-sm"
+          className="flex items-center gap-1 text-[11px] font-semibold text-muted-foreground sm:text-sm whitespace-nowrap shrink-0"
           title="Mistakes made"
         >
           <span className="text-amber-500">⚠</span>
-          <span>Mistakes:</span>
-          <span className="font-semibold text-foreground">
+          <span className="hidden sm:inline">Mistakes:</span>
+          <span className="font-semibold text-foreground tabular-nums">
             {mistakes}
             {mistakeLimit ? `/${mistakeLimit}` : ""}
           </span>
@@ -94,11 +94,11 @@ export function GameHeader({ onRestart }: { onRestart: () => void }) {
         {/* Timer */}
         <button
           onClick={toggleHideTimer}
-          className="flex items-center gap-1 text-xs font-semibold text-foreground transition hover:opacity-70 sm:text-sm"
+          className="flex items-center gap-1 text-[11px] font-semibold text-foreground transition hover:opacity-70 sm:text-sm whitespace-nowrap shrink-0"
           aria-label={hideTimer ? "Show timer" : "Hide timer"}
           title={hideTimer ? "Show timer" : "Hide timer"}
         >
-          <Clock className="size-3.5 text-muted-foreground" />
+          <Clock className="size-3.5 text-muted-foreground shrink-0" />
           <TimerDisplay elapsed={elapsed} hideTimer={hideTimer} />
         </button>
       </div>

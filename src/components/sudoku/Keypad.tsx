@@ -39,11 +39,11 @@ export function Keypad() {
               data-testid={`numpad-${n}`}
               aria-label={`Enter ${n}${done ? " (complete)" : ""}`}
               className={cn(
-                "keypad-btn keypad-btn-compress btn-interactive relative flex h-10 sm:h-12 flex-1 items-center justify-center rounded-lg border bg-surface font-display text-lg sm:text-2xl font-semibold transition hover:bg-muted disabled:opacity-30",
+                "keypad-btn keypad-btn-compress btn-interactive relative flex h-10 sm:h-12 flex-1 items-center justify-center rounded-lg border bg-surface font-display text-base sm:text-2xl font-semibold transition hover:bg-muted disabled:opacity-30",
               )}
             >
               <span className="sudoku-num text-foreground">{n}</span>
-              <span className="pointer-events-none absolute bottom-0.5 right-1.5 font-mono text-[0.65rem] font-bold text-foreground/80 sm:text-xs">
+              <span className="pointer-events-none absolute bottom-0.5 right-1 font-mono text-[9px] font-bold text-foreground/75 sm:right-1.5 sm:text-xs">
                 {Math.max(0, left)}
               </span>
             </button>
