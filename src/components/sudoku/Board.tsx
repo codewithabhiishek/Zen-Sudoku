@@ -134,7 +134,7 @@ export function Board() {
 
   return (
     <div
-      className="board-container relative mx-auto grid aspect-square w-full grid-cols-9 grid-rows-9 overflow-hidden rounded-xl border-2 bg-surface shadow-[0_12px_40px_rgba(0,0,0,0.25)]"
+      className="board-container relative mx-auto grid aspect-square w-full grid-cols-9 grid-rows-9 overflow-hidden rounded-md border-2 bg-surface shadow-[0_12px_40px_rgba(0,0,0,0.25)]"
       style={{ borderColor: "var(--color-border-strong)" }}
       role="grid"
       aria-label="Sudoku board"
@@ -166,6 +166,11 @@ export function Board() {
               // thick borders every 3
               (c === 2 || c === 5) && "border-r-2 border-r-[color:var(--color-border-strong)]",
               (r === 2 || r === 5) && "border-b-2 border-b-[color:var(--color-border-strong)]",
+              // keep corner cell selection rings crisp inside the board border
+              r === 0 && c === 0 && "rounded-tl-[4px]",
+              r === 0 && c === 8 && "rounded-tr-[4px]",
+              r === 8 && c === 0 && "rounded-bl-[4px]",
+              r === 8 && c === 8 && "rounded-br-[4px]",
               inPeer && "bg-highlight",
               inSame && "bg-same",
               isConflict && "bg-red-500/15 border-red-500/40",

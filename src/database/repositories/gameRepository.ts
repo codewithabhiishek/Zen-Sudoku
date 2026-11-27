@@ -157,6 +157,9 @@ export async function upsertActiveGameSession(data: {
       const [updated] = await db
         .update(gameSessions)
         .set({
+          difficulty: data.difficulty,
+          solution: data.solution,
+          seed: data.seed ?? null,
           elapsedTime: data.elapsedTime,
           mistakes: data.mistakes,
           boardState: data.boardState,

@@ -198,7 +198,7 @@ export function Controls() {
       {/* 4. Hint */}
       <button onClick={hint} disabled={!isInteractive} className={btn} title="Get Hint">
         <Lightbulb className="size-3.5 shrink-0" />{" "}
-        <span className="text-[10px] sm:text-xs">Hint ({hintsUsed})</span>
+        <span className="text-[10px] sm:text-xs whitespace-nowrap">Hint ({hintsUsed})</span>
       </button>
       {/* 5. Notes */}
       <button

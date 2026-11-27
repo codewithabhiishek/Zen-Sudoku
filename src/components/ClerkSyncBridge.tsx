@@ -27,9 +27,15 @@ export function ClerkSyncBridge() {
   const { isLoaded, isSignedIn, user } = useUser();
   // Track the last synced user ID to avoid double-syncing
   const lastSyncedUserId = useRef<string | null>(null);
+  const signOutTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     if (!isLoaded) return;
+
+    if (isSignedIn && user && signOutTimerRef.current) {
+      clearTimeout(signOutTimerRef.current);
+      signOutTimerRef.current = null;
+    }
 
     const syncAuth = async () => {
       const userStore = useUserStore.getState();
@@ -166,18 +172,17 @@ export function ClerkSyncBridge() {
           // Step 11: Sync active in-progress game between devices (iPhone <-> Desktop)
           const activeSession = await getActiveGameSession(user.id);
           const currentStore = useGameStore.getState();
-          if (
-            !currentStore.won &&
-            activeSession &&
-            activeSession.status === "in_progress" &&
-            activeSession.boardState
-          ) {
+          if (activeSession && activeSession.status === "in_progress" && activeSession.boardState) {
             const cloudCells = (activeSession.boardState as any).cells || [];
             const cloudPuzzle = (activeSession.boardState as any).puzzle || [];
             const cloudSolution = (activeSession.solution as any) || [];
             const cloudHintsUsed = (activeSession.boardState as any).hintsUsed || 0;
 
-            if (cloudCells.length === 81 && cloudPuzzle.length === 81) {
+            if (
+              cloudCells.length === 81 &&
+              cloudPuzzle.length === 81 &&
+              cloudSolution.length === 81
+            ) {
               const cloudFilled = cloudCells.filter((c: any) => c.value !== 0).length;
               const localFilled = (currentStore.cells || []).filter(
                 (c: any) => c.value !== 0,
@@ -186,11 +191,19 @@ export function ClerkSyncBridge() {
                 cloudFilled + (activeSession.mistakes || 0) + cloudHintsUsed;
               const localTotalActions =
                 localFilled + currentStore.mistakes + currentStore.hintsUsed;
+              const seedStr = activeSession.seed || "";
+              const sameSeed = Boolean(seedStr && currentStore.puzzle?.seed === seedStr);
 
-              if (cloudTotalActions > localTotalActions || currentStore.cells.length === 0) {
-                const seedStr = activeSession.seed || "";
+              // Pull cloud game if local has no active game, local was already won, puzzle differs, or cloud has more progress
+              if (
+                currentStore.cells.length === 0 ||
+                currentStore.won ||
+                !currentStore.running ||
+                !sameSeed ||
+                cloudTotalActions > localTotalActions
+              ) {
                 const levelNumber = seedStr.includes("-lvl-")
-                  ? parseInt(seedStr.split("-lvl-")[1])
+                  ? parseInt(seedStr.split("-lvl-")[1], 10)
                   : undefined;
                 console.log("[SyncBridge] 🎮 Syncing active in-progress game from cloud...");
                 useGameStore.setState({
@@ -225,21 +238,25 @@ export function ClerkSyncBridge() {
           // Don't set lastSyncedUserId so it retries on next render
         }
       } else if (!isSignedIn) {
-        // Only revert to guest if the user was ALREADY actively signed in during this runtime session
-        // and subsequently signed out (preventing false logouts during initial load or OAuth redirects).
-        if (lastSyncedUserId.current !== null) {
-          console.log(
-            "[SyncBridge] User signed out during active session. Reverting to Guest profile.",
-          );
-          lastSyncedUserId.current = null;
-          userStore.deleteProfile();
-          const guestId = `guest_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
-          localStorage.setItem("zen_sudoku_user_id", guestId);
-          useUserStore.setState({
-            userId: guestId,
-            username: `ZenPlayer_${Math.floor(1000 + Math.random() * 9000)}`,
-            isRegistered: true,
-          });
+        // Guard against false auto-logouts when iOS PWA wakes offline or Clerk refreshes tokens.
+        if (typeof navigator !== "undefined" && !navigator.onLine) return;
+        if (lastSyncedUserId.current !== null && !signOutTimerRef.current) {
+          signOutTimerRef.current = setTimeout(() => {
+            signOutTimerRef.current = null;
+            if (typeof navigator !== "undefined" && !navigator.onLine) return;
+            console.log(
+              "[SyncBridge] Confirmed sign-out during active session. Reverting to Guest profile.",
+            );
+            lastSyncedUserId.current = null;
+            userStore.deleteProfile();
+            const guestId = `guest_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
+            localStorage.setItem("zen_sudoku_user_id", guestId);
+            useUserStore.setState({
+              userId: guestId,
+              username: `ZenPlayer_${Math.floor(1000 + Math.random() * 9000)}`,
+              isRegistered: true,
+            });
+          }, 2000);
         }
       }
     };
@@ -331,6 +348,10 @@ export function ClerkSyncBridge() {
     return () => {
       clearInterval(activePollInterval);
       document.removeEventListener("visibilitychange", handleVisibilityChange);
+      if (signOutTimerRef.current) {
+        clearTimeout(signOutTimerRef.current);
+        signOutTimerRef.current = null;
+      }
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isLoaded, isSignedIn, user?.id]); // Depend on user.id specifically, not entire user object
