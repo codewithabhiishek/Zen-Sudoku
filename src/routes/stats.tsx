@@ -68,8 +68,11 @@ export function StatsPage() {
       .catch(() => {});
   }, []);
 
+  const dbCompleted = Array.isArray(dbStats?.completedLevels)
+    ? (dbStats.completedLevels as string[])
+    : [];
   const completedLevels = Array.from(
-    new Set([...(localStats.completedLevels ?? []), ...(dbStats?.completedLevels ?? [])]),
+    new Set([...(localStats.completedLevels ?? []), ...dbCompleted]),
   ).filter(Boolean);
 
   const completedCount = completedLevels.length;
