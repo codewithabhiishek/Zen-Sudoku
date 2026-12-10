@@ -2,13 +2,7 @@ import { useEffect, useRef } from "react";
 import { useUser } from "@clerk/clerk-react";
 import { useUserStore } from "@/store/userStore";
 import { useGameStore } from "@/store/gameStore";
-import {
-  getStatistics,
-  updateStatistics,
-  createUser,
-  getActiveGameSession,
-  saveGame,
-} from "@/database/api";
+import { getStatistics, updateStatistics, createUser, getActiveGameSession } from "@/database/api";
 
 type Difficulty = "easy" | "medium" | "hard" | "expert";
 
@@ -18,10 +12,6 @@ const DB_FIELDS = {
   hard: "bestHard" as const,
   expert: "bestExpert" as const,
 };
-
-function baseFor(d: Difficulty): number {
-  return { easy: 200, medium: 400, hard: 800, expert: 1500 }[d];
-}
 
 export function ClerkSyncBridge() {
   const { isLoaded, isSignedIn, user } = useUser();

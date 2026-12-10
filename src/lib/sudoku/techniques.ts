@@ -349,7 +349,7 @@ function lowestBit(m: number): number {
 }
 
 /** Suggest the "most teachable" empty cell for a hint: prefer naked/hidden singles. */
-export function pickHintCell(puzzle: Grid, solution: Grid): number {
+export function pickHintCell(puzzle: Grid): number {
   const cand = buildCandidates(puzzle);
   // naked single first
   for (let i = 0; i < 81; i++) {

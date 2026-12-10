@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Settings, X, Download, Upload, Trash2, RotateCcw, Cloud, Check } from "lucide-react";
+import { Settings, X, Download, Upload, Trash2, Cloud, Check } from "lucide-react";
 import { THEMES, useSettingsStore } from "@/store/settingsStore";
 import { useGameStore } from "@/store/gameStore";
 import { getFullscreenElement, checkFullscreenSupport } from "@/lib/fullscreen";

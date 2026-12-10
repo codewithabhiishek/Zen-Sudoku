@@ -468,7 +468,7 @@ Reason: Move stored to board state. ${matchesSolution ? "Matches solution." : "M
         ) {
           idx = s.selected;
         } else {
-          idx = pickHintCell(current, s.puzzle.solution);
+          idx = pickHintCell(current);
         }
 
         if (idx < 0) return;

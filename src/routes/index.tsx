@@ -20,9 +20,7 @@ import { SettingsSheet } from "@/components/sudoku/SettingsSheet";
 import { ZoomControls } from "@/components/sudoku/ZoomControls";
 import { Footer } from "@/components/sudoku/Footer";
 import { useGameStore } from "@/store/gameStore";
-import { useSettingsStore } from "@/store/settingsStore";
 import { useUserStore } from "@/store/userStore";
-import { SignedIn, SignedOut, UserButton, SignInButton } from "@clerk/clerk-react";
 import { trackDifficultySelected } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
 import type { Difficulty } from "@/lib/sudoku/types";
@@ -30,8 +28,6 @@ import type { Difficulty } from "@/lib/sudoku/types";
 export const Route = createFileRoute("/")({
   component: HomePage,
 });
-
-type ThemeId = import("@/store/settingsStore").ThemeId;
 
 function getClueCount(d: Difficulty, level: number): number {
   const step = Math.min(9, Math.max(0, level - 1));
@@ -97,7 +93,6 @@ const LEVEL_TAGS: Record<number, { name: string; tagColor: string }> = {
 };
 
 function HomePage() {
-  const theme = useSettingsStore((s) => s.theme);
   const puzzle = useGameStore((s) => s.puzzle);
   const running = useGameStore((s) => s.running);
   const won = useGameStore((s) => s.won);

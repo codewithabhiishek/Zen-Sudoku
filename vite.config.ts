@@ -1,10 +1,12 @@
 import { defineConfig } from "vite";
 import viteReact from "@vitejs/plugin-react";
-import tsconfigPaths from "vite-tsconfig-paths";
 import { TanStackRouterVite } from "@tanstack/router-plugin/vite";
 import tailwindcss from "@tailwindcss/vite";
 
 export default defineConfig({
+  resolve: {
+    tsconfigPaths: true,
+  },
   plugins: [
     TanStackRouterVite({
       routesDirectory: "./src/routes",
@@ -12,7 +14,6 @@ export default defineConfig({
     }),
     tailwindcss(),
     viteReact(),
-    tsconfigPaths(),
   ],
   build: {
     target: "es2022",
@@ -28,9 +29,6 @@ export default defineConfig({
           }
           if (id.includes("node_modules/@tanstack/")) {
             return "vendor-tanstack";
-          }
-          if (id.includes("node_modules/recharts/")) {
-            return "vendor-charts";
           }
         },
       },

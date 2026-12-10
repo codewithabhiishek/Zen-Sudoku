@@ -37,7 +37,7 @@ export function ProfilePage() {
   const updateUsername = useUserStore((s) => s.updateUsername);
   const deleteProfile = useUserStore((s) => s.deleteProfile);
 
-  const { isLoaded, isSignedIn, user: clerkUser } = useUser();
+  const { isSignedIn, user: clerkUser } = useUser();
 
   const [inputName, setInputName] = useState(username);
   const [copied, setCopied] = useState(false);

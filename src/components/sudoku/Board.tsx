@@ -1,7 +1,7 @@
 import { useEffect, useMemo } from "react";
 import { useGameStore, findSolutionConflicts } from "@/store/gameStore";
 import { useSettingsStore } from "@/store/settingsStore";
-import { PEERS, ROWS, COLS, BOXES } from "@/lib/sudoku/solver";
+import { ROWS, COLS, BOXES } from "@/lib/sudoku/solver";
 import { cn } from "@/lib/utils";
 
 export function Board() {
@@ -123,7 +123,6 @@ export function Board() {
   }
 
   const selectedValue = selected != null ? cells[selected].value : 0;
-  const peerSet = selected != null ? new Set(PEERS[selected]) : new Set<number>();
   const rowSet = selected != null ? new Set(ROWS[Math.floor(selected / 9)]) : new Set<number>();
   const colSet = selected != null ? new Set(COLS[selected % 9]) : new Set<number>();
   const boxIdx =
